@@ -1,0 +1,45 @@
+name: frontend-ci-cd
+
+stages:
+  - install
+  - test
+  - build
+  - deploy_test
+  - smoke
+  - approve_prod
+  - deploy_prod
+
+jobs:
+  install:
+    stage: install
+    script:
+      - cd frontend
+      - npm ci
+  test:
+    stage: test
+    script:
+      - cd frontend
+      - npm run test
+      - npm run coverage
+  build:
+    stage: build
+    script:
+      - cd frontend
+      - npm run build
+  deploy_test:
+    stage: deploy_test
+    script:
+      - echo "Deploy frontend to test"
+  smoke:
+    stage: smoke
+    script:
+      - echo "Smoke test frontend"
+  approve_prod:
+    stage: approve_prod
+    when: manual
+    script:
+      - echo "Approve production deployment"
+  deploy_prod:
+    stage: deploy_prod
+    script:
+      - echo "Deploy frontend to prod"

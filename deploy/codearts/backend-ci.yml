@@ -1,0 +1,48 @@
+name: backend-ci-cd
+
+stages:
+  - install
+  - lint
+  - test
+  - build
+  - deploy_test
+  - smoke
+  - approve_prod
+  - deploy_prod
+
+jobs:
+  install:
+    stage: install
+    script:
+      - cd backend
+      - pip install -r requirements.txt
+  lint:
+    stage: lint
+    script:
+      - echo "Run backend lint here"
+  test:
+    stage: test
+    script:
+      - cd backend
+      - pytest
+  build:
+    stage: build
+    script:
+      - echo "Build backend image"
+  deploy_test:
+    stage: deploy_test
+    script:
+      - echo "Deploy backend to test"
+  smoke:
+    stage: smoke
+    script:
+      - echo "Smoke test backend"
+  approve_prod:
+    stage: approve_prod
+    when: manual
+    script:
+      - echo "Approve production deployment"
+  deploy_prod:
+    stage: deploy_prod
+    script:
+      - echo "Deploy backend to prod"
