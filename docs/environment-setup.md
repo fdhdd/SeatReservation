@@ -6,7 +6,7 @@
 
 ### 前端
 
-- Node.js: 20.20.1（推荐）
+- Node.js: 20+
 - npm: 10+
 - 依赖清单来源：`frontend/package.json`
 
@@ -33,8 +33,6 @@ npm run dev
 
 ```powershell
 cd frontend
-# 如使用 nvm-windows
-nvm use 20.20.1
 npm install
 npm run dev
 ```
@@ -68,11 +66,15 @@ python manage.py runserver
 
 ```powershell
 cd backend
-py -3 -m venv .venv
+python3 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python manage.py check
+# 之后配置.env中的MySQL，注意要自己在本地建一个seat_reservation数据库
+# DB_NAME=seat_reservation
+# DB_USER=root
+# DB_PASSWORD= YOUR_ROOT_PASSWORD
 python manage.py migrate
 python manage.py runserver
 ```
@@ -119,7 +121,7 @@ sudo dnf install -y pkgconfig mysql-devel gcc python3-devel
 推荐方案：
 
 1. 安装 MySQL Server（或 MySQL Connector/C）
-2. 如本地编译失败，优先使用 Docker 开发环境
+2. 如本地编译失败，使用 Docker 开发环境
 
 ## 5. Docker 开发（可选）
 
