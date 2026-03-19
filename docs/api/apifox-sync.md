@@ -12,12 +12,13 @@
 
 ## Apifox 配置步骤
 
-1. 新建项目：`SeatReservation-Backend`
-2. 导入方式：`OpenAPI/Swagger 在线链接`
-3. 环境分组：`dev`、`test`、`prod`
-4. 配置在线链接（每个环境一条）：
-   - `https://{env-domain}/api/v1/schema/`
-5. 开启定时/发布后同步（推荐）
+1. 打开Apifox，点击导入项目
+2. 导入方式：`OpenAPI/Swagger`
+3. 选择URL导入
+4. 配置在线链接：
+   - `http://{env-domain}/api/v1/schema/`
+   - 本地开发直接使用 `http://127.0.0.1:8000/api/v1/schema/`
+5. 开启定时/发布后同步（可选，`项目设置-数据管理-绑定数据源`）
 
 ## 变更规范
 
