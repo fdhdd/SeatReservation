@@ -47,7 +47,77 @@ npm install
 npm run dev
 ```
 
-## 3. 后端环境初始化
+## 3. MySQL 安装与数据库初始化
+
+后端默认连接信息见 `backend/.env.example`：
+
+- DB_HOST=127.0.0.1
+- DB_PORT=3306
+- DB_NAME=seat_reservation
+
+### macOS（Homebrew）
+
+1. 安装 `mysqlclient` 构建依赖与 MySQL
+
+```bash
+brew install pkg-config mysql-client mysql
+export PKG_CONFIG_PATH="/opt/homebrew/opt/mysql-client/lib/pkgconfig"
+```
+
+2. 启动 MySQL 服务
+
+```bash
+brew services start mysql
+```
+
+3. 创建数据库（首次）
+
+```bash
+mysql -uroot -e "CREATE DATABASE IF NOT EXISTS seat_reservation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+```
+
+4. 设置 root 密码（后续会用到root password）
+
+```bash
+mysql -uroot -e "ALTER USER 'root'@'localhost' IDENTIFIED BY 'YOUR_ROOT_PASSWORD'; FLUSH PRIVILEGES;"
+```
+
+### Linux（Ubuntu / Debian）
+
+1. 安装 `mysqlclient` 构建依赖与 MySQL
+
+```bash
+sudo apt update
+sudo apt install -y pkg-config default-libmysqlclient-dev build-essential python3-dev mysql-server
+```
+
+2. 启动并设置开机自启
+
+```bash
+sudo systemctl enable --now mysql
+```
+
+3. 创建数据库与业务用户（linux上推荐使用user而不是root，后续会用到user和password）
+
+```bash
+sudo mysql -e "CREATE DATABASE IF NOT EXISTS seat_reservation CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+sudo mysql -e "CREATE USER IF NOT EXISTS 'seat_app'@'localhost' IDENTIFIED BY 'YOUR_DB_PASSWORD';" # 
+sudo mysql -e "GRANT ALL PRIVILEGES ON seat_reservation.* TO 'seat_app'@'localhost'; FLUSH PRIVILEGES;"
+```
+
+### Windows
+
+1. 安装 MySQL Server 8.4
+2. 创建 `seat_reservation` 数据库
+3. 设置root password
+
+### 连通性检查（通用）
+
+```bash
+mysql -h127.0.0.1 -P3306 -u<DB_USER> -p -e "USE seat_reservation; SHOW TABLES;"
+```
+
+## 4. 后端环境初始化
 
 ### macOS
 
@@ -57,6 +127,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# 在 `backend/.env` 中配置 `DB_USER/DB_PASSWORD`
 python manage.py check
 python manage.py migrate
 python manage.py runserver
@@ -71,10 +142,7 @@ python3 -m venv .venv
 pip install -r requirements.txt
 Copy-Item .env.example .env
 python manage.py check
-# 之后配置.env中的MySQL，注意要自己在本地建一个seat_reservation数据库
-# DB_NAME=seat_reservation
-# DB_USER=root
-# DB_PASSWORD= YOUR_ROOT_PASSWORD
+# 在 `backend/.env` 中配置 `DB_USER/DB_PASSWORD`
 python manage.py migrate
 python manage.py runserver
 ```
@@ -87,41 +155,11 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# 在 `backend/.env` 中配置 `DB_USER/DB_PASSWORD`
 python manage.py check
 python manage.py migrate
 python manage.py runserver
 ```
-
-## 4. mysqlclient 依赖说明
-
-`mysqlclient` 需要系统层 MySQL 开发库。
-
-### macOS
-
-```bash
-brew install pkg-config mysql-client
-export PKG_CONFIG_PATH="/opt/homebrew/opt/mysql-client/lib/pkgconfig"
-```
-
-### Ubuntu / Debian
-
-```bash
-sudo apt update
-sudo apt install -y pkg-config default-libmysqlclient-dev build-essential python3-dev
-```
-
-### CentOS / Rocky / AlmaLinux
-
-```bash
-sudo dnf install -y pkgconfig mysql-devel gcc python3-devel
-```
-
-### Windows
-
-推荐方案：
-
-1. 安装 MySQL Server（或 MySQL Connector/C）
-2. 如本地编译失败，使用 Docker 开发环境
 
 ## 5. Docker 开发（可选）
 
@@ -146,7 +184,7 @@ docker compose up --build
 
 ### Q2: 后端 `mysqlclient` 安装失败
 
-- 先安装系统依赖（见第 4 节）
+- 先安装系统依赖（见第 3 节）
 - 再重新执行：`pip install -r requirements.txt`
 
 ### Q3: `python manage.py migrate` 失败
