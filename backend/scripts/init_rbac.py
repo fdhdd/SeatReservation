@@ -1,13 +1,14 @@
 #!/usr/bin/env python
 """
 初始化脚本 - 创建测试管理员账户、角色和权限
-使用方法: python backend/manage.py shell < init_rbac.py
+使用方法: 在 backend 目录执行
+python manage.py shell < scripts/init_rbac.py
 """
 
 import os
 import django
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings.dev')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'config.settings')
 django.setup()
 
 from django.contrib.auth.models import User

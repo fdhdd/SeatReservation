@@ -56,11 +56,3 @@ npm run dev
    - /admin/roles
    - /admin/permissions
 3. 验证新增、编辑、删除、权限绑定、重置密码等功能
-
-## 文档
-
-- 精简功能说明: docs/FEATURES.md
-- 详细实现记录: docs/implementation/P0-ModuleA-RBAC.md
-- 验证清单: docs/implementation/VERIFICATION_CHECKLIST.md
-
-最后更新: 2026-03-21
