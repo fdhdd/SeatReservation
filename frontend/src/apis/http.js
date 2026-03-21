@@ -5,6 +5,7 @@ const http = axios.create({
   timeout: 15000
 })
 
+// 请求拦截器 - 注入授权令牌
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
   if (token) {
@@ -13,15 +14,75 @@ http.interceptors.request.use((config) => {
   return config
 })
 
+// 响应拦截器 - 处理认证错误和令牌刷新
+let isRefreshing = false
+let failedQueue = []
+
+const processQueue = (error, token = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error)
+    } else {
+      prom.resolve(token)
+    }
+  })
+  isRefreshing = false
+  failedQueue = []
+}
+
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error?.response?.status === 401) {
-      localStorage.removeItem('access_token')
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+    const originalRequest = error.config
+
+    if (error?.response?.status === 401 && !originalRequest._retry) {
+      // 避免无限循环
+      if (isRefreshing) {
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject })
+        }).then((token) => {
+          originalRequest.headers['Authorization'] = `Bearer ${token}`
+          return http(originalRequest)
+        })
       }
+
+      originalRequest._retry = true
+      isRefreshing = true
+
+      const refreshToken = localStorage.getItem('refresh_token')
+      
+      if (!refreshToken) {
+        // 没有刷新令牌，清除认证信息并重定向到登录页
+        localStorage.removeItem('access_token')
+        localStorage.removeItem('refresh_token')
+        processQueue(error, null)
+        if (window.location.pathname !== '/login') {
+          window.location.href = '/login'
+        }
+        return Promise.reject(error)
+      }
+
+      return http
+        .post('/auth/refresh/', { refresh: refreshToken })
+        .then((response) => {
+          const { access } = response.data.data
+          localStorage.setItem('access_token', access)
+          http.defaults.headers.common['Authorization'] = `Bearer ${access}`
+          originalRequest.headers['Authorization'] = `Bearer ${access}`
+          processQueue(null, access)
+          return http(originalRequest)
+        })
+        .catch((err) => {
+          processQueue(err, null)
+          localStorage.removeItem('access_token')
+          localStorage.removeItem('refresh_token')
+          if (window.location.pathname !== '/login') {
+            window.location.href = '/login'
+          }
+          return Promise.reject(err)
+        })
     }
+
     return Promise.reject(error)
   }
 )
