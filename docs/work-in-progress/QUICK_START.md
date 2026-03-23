@@ -8,9 +8,12 @@
 cd backend
 source .venv/bin/activate
 python manage.py migrate
-python manage.py init_rbac
-python manage.py generate_sample_data --users 40 --password 123456 --prefix biz
-python manage.py runserver 0.0.0.0:8000
+python manage.py rbac_setup --with-sample --users 10 --password 123456 --prefix biz
+# 仅重建样例（按 prefix 清理后生成）
+# python manage.py rbac_setup --with-sample --skip-init --reset-sample --users 10 --prefix biz
+# 重建样例并重建扩展角色/权限（非生产环境）
+# python manage.py rbac_setup --with-sample --skip-init --reset-all --users 10 --prefix biz
+python manage.py runserver
 ```
 
 后端地址: http://localhost:8000
@@ -35,13 +38,13 @@ npm run dev
 | teacher | 123456 | 教师   |
 | student | 123456 | 学生   |
 
-批量样例账号（执行 generate_sample_data 后）:
+批量样例账号（执行 rbac_setup --with-sample 后）:
 
-| 用户名示例       | 密码   | 角色示例 |
-| ---------------- | ------ | -------- |
-| biz_stu20231001  | 123456 | 学生     |
-| biz_teacher_205  | 123456 | 教师     |
-| biz_operator_401 | 123456 | 运营人员 |
+| 用户名示例           | 密码   | 角色示例 |
+| -------------------- | ------ | -------- |
+| biz_开心的苹果_001   | 123456 | 学生     |
+| biz_疯狂的电风扇_002 | 123456 | 教师     |
+| biz_明亮的台灯_003   | 123456 | 运营人员 |
 
 ## Api测试说明
 

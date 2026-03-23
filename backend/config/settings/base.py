@@ -106,7 +106,7 @@ REST_FRAMEWORK = {
 }
 
 SPECTACULAR_SETTINGS = {
-  'TITLE': 'Seat Reservation API',
+  'TITLE': '自习座位预约系统 API',
   'DESCRIPTION': '自习座位预约系统后端 API 文档（用于 Apifox 同步）',
   'VERSION': '1.0.0',
   'SERVE_INCLUDE_SCHEMA': False,

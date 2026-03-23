@@ -33,8 +33,7 @@
 
 ### 数据与测试支持
 
-- 初始化命令：init_rbac（基础账号与权限）
-- 样例命令：generate_sample_data（批量业务化账号）
+- 统一命令：rbac_setup（统一入口，支持基础初始化与样例生成）
 - Apifox 可直接导入 OpenAPI：/api/v1/schema/
 
 ## 当前状态

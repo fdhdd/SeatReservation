@@ -1,13 +1,60 @@
+import os
 import random
 
 from django.contrib.auth.models import User
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from apps.rbac.models import Permission, Role, UserRole
 
 
 class Command(BaseCommand):
     help = '批量生成 RBAC 测试样例数据（权限、角色、用户）'
+
+    EXTRA_PERMISSION_DEFINITIONS = [
+        ('dashboard.view', '查看仪表盘', '查看系统仪表盘'),
+        ('dashboard.export', '导出仪表盘数据', '导出统计数据'),
+        ('notice.manage', '公告管理', '创建和维护公告'),
+        ('notice.view', '查看公告', '查看公告列表'),
+        ('report.view', '查看报表', '查看统计报表'),
+        ('report.export', '导出报表', '导出统计报表'),
+        ('reservation.approve', '审批预约', '审批用户预约申请'),
+        ('reservation.reject', '驳回预约', '驳回用户预约申请'),
+        ('user.disable', '禁用用户', '禁用或启用用户账号'),
+        ('user.reset_password', '重置密码', '重置用户登录密码'),
+    ]
+
+    EXTRA_ROLE_DEFINITIONS = [
+        ('operator', '运营人员', '运营岗位，侧重预约与公告管理'),
+        ('auditor', '审计人员', '审计岗位，侧重日志与报表查看'),
+        ('service', '客服人员', '客服岗位，侧重用户服务'),
+        ('assistant', '助教', '助教岗位，侧重签到和预约辅助'),
+    ]
+
+    @staticmethod
+    def _is_production_environment():
+        settings_module = os.environ.get('DJANGO_SETTINGS_MODULE', '')
+        return settings_module == 'config.settings.prod' or settings_module.endswith('.prod')
+
+    def _reset_sample_users(self, prefix):
+        if not prefix:
+            raise CommandError('执行 reset 时 prefix 不能为空，避免误删用户')
+
+        qs = User.objects.filter(username__startswith=f'{prefix}_')
+        count = qs.count()
+        qs.delete()
+        return count
+
+    def _reset_sample_extensions(self):
+        role_codes = [item[0] for item in self.EXTRA_ROLE_DEFINITIONS]
+        permission_codes = [item[0] for item in self.EXTRA_PERMISSION_DEFINITIONS]
+
+        deleted_roles = Role.objects.filter(code__in=role_codes).count()
+        deleted_permissions = Permission.objects.filter(code__in=permission_codes).count()
+
+        Role.objects.filter(code__in=role_codes).delete()
+        Permission.objects.filter(code__in=permission_codes).delete()
+
+        return deleted_roles, deleted_permissions
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -34,12 +81,30 @@ class Command(BaseCommand):
             default=20260321,
             help='随机种子，默认 20260321（保证可重复）'
         )
+        parser.add_argument(
+            '--reset-sample',
+            action='store_true',
+            help='按 prefix 清理样例用户及关联后再生成'
+        )
+        parser.add_argument(
+            '--reset-all',
+            action='store_true',
+            help='在 reset-sample 基础上，额外清理样例扩展角色和权限后再生成'
+        )
 
     def handle(self, *args, **options):
         users_count = max(0, options['users'])
         password = options['password']
         prefix = options['prefix']
         seed = options['seed']
+        reset_sample = options['reset_sample']
+        reset_all = options['reset_all']
+
+        if reset_sample and reset_all:
+            raise CommandError('参数冲突：--reset-sample 与 --reset-all 不能同时使用')
+
+        if (reset_sample or reset_all) and self._is_production_environment():
+            raise CommandError('生产环境禁止执行 reset 操作，请移除 --reset-sample/--reset-all')
 
         rng = random.Random(seed)
 
@@ -47,19 +112,21 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS('开始生成测试样例数据'))
         self.stdout.write(self.style.SUCCESS('=' * 64))
 
+        if reset_sample or reset_all:
+            self.stdout.write('\n0) 清理样例数据...')
+            deleted_users = self._reset_sample_users(prefix)
+            self.stdout.write(self.style.SUCCESS(f'   已删除样例用户 {deleted_users} 个（prefix={prefix}）'))
+
+            if reset_all:
+                deleted_roles, deleted_permissions = self._reset_sample_extensions()
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f'   已删除扩展角色 {deleted_roles} 个、扩展权限 {deleted_permissions} 条'
+                    )
+                )
+
         self.stdout.write('\n1) 生成扩展示例权限...')
-        extra_permissions = [
-            ('dashboard.view', '查看仪表盘', '查看系统仪表盘'),
-            ('dashboard.export', '导出仪表盘数据', '导出统计数据'),
-            ('notice.manage', '公告管理', '创建和维护公告'),
-            ('notice.view', '查看公告', '查看公告列表'),
-            ('report.view', '查看报表', '查看统计报表'),
-            ('report.export', '导出报表', '导出统计报表'),
-            ('reservation.approve', '审批预约', '审批用户预约申请'),
-            ('reservation.reject', '驳回预约', '驳回用户预约申请'),
-            ('user.disable', '禁用用户', '禁用或启用用户账号'),
-            ('user.reset_password', '重置密码', '重置用户登录密码'),
-        ]
+        extra_permissions = self.EXTRA_PERMISSION_DEFINITIONS
 
         created_permissions = 0
         for code, name, desc in extra_permissions:
@@ -77,12 +144,7 @@ class Command(BaseCommand):
         )
 
         self.stdout.write('\n2) 生成扩展示例角色...')
-        extra_roles = [
-            ('operator', '运营人员', '运营岗位，侧重预约与公告管理'),
-            ('auditor', '审计人员', '审计岗位，侧重日志与报表查看'),
-            ('service', '客服人员', '客服岗位，侧重用户服务'),
-            ('assistant', '助教', '助教岗位，侧重签到和预约辅助'),
-        ]
+        extra_roles = self.EXTRA_ROLE_DEFINITIONS
 
         all_permissions = list(Permission.objects.all())
         created_roles = 0
@@ -108,7 +170,7 @@ class Command(BaseCommand):
         self.stdout.write('\n3) 生成测试用户并分配角色...')
         roles = list(Role.objects.all())
         if not roles:
-            self.stdout.write(self.style.ERROR('   未找到角色，请先执行 init_rbac'))
+            self.stdout.write(self.style.ERROR('   未找到角色，请先执行 rbac_setup 或 init_rbac'))
             return
 
         role_map = {item.code: item for item in roles}
@@ -135,16 +197,15 @@ class Command(BaseCommand):
         role_codes = [item[0].code for item in weighted_roles]
         role_weights = [item[1] for item in weighted_roles]
 
-        # 根据岗位生成更真实的账号命名与邮箱域名
-        username_builders = {
-            'student': lambda idx: f'stu{2022 + (idx % 5)}{1000 + idx:04d}',
-            'teacher': lambda idx: f'teacher_{200 + idx:03d}',
-            'assistant': lambda idx: f'assistant_{300 + idx:03d}',
-            'operator': lambda idx: f'operator_{400 + idx:03d}',
-            'service': lambda idx: f'service_{500 + idx:03d}',
-            'auditor': lambda idx: f'auditor_{600 + idx:03d}',
-            'admin': lambda idx: f'admin_{700 + idx:03d}',
-        }
+        adjectives = [
+            '开心的', '疯狂的', '安静的', '明亮的', '勇敢的', '机智的', '温柔的', '神秘的',
+            '灵巧的', '沉稳的', '跳跃的', '闪亮的', '快速的', '轻盈的', '可靠的', '友好的',
+        ]
+        nouns = [
+            '苹果', '电风扇', '台灯', '书包', '水杯', '键盘', '鼠标', '耳机', '书架', '闹钟',
+            '雨伞', '铅笔', '橡皮', '笔记本', '行李箱', '滑板',
+        ]
+
         email_domains = {
             'student': 'student.campus.local',
             'teacher': 'teacher.campus.local',
@@ -162,15 +223,12 @@ class Command(BaseCommand):
         for i in range(1, users_count + 1):
             role_code = rng.choices(role_codes, weights=role_weights, k=1)[0]
             role = role_map.get(role_code, rng.choice(roles))
-            username_builder = username_builders.get(role.code)
 
-            if username_builder:
-                username = f'{prefix}_{username_builder(i)}'
-            else:
-                username = f'{prefix}_{i:03d}'
+            phrase = f"{rng.choice(adjectives)}{rng.choice(nouns)}"
+            username = f'{prefix}_{phrase}_{i:03d}'
 
             domain = email_domains.get(role.code, 'example.com')
-            email = f'{username}@{domain}'
+            email = f'{prefix}_{i:03d}@{domain}'
 
             user, created = User.objects.get_or_create(
                 username=username,
@@ -215,6 +273,6 @@ class Command(BaseCommand):
 
         self.stdout.write('\n可重复执行命令示例:')
         self.stdout.write(
-            '   python manage.py generate_sample_data --users 50 --password 123456 --prefix biz'
+            '   python manage.py rbac_setup --with-sample --skip-init --users 50 --password 123456 --prefix biz'
         )
         self.stdout.write(self.style.SUCCESS('\n样例数据生成完成。'))
