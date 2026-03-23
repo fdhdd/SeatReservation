@@ -19,6 +19,7 @@ class LoginAPIView(APIView):
     permission_classes = [AllowAny]
 
     @extend_schema(
+        tags=['认证与账户'],
         summary='用户登录',
         description='通过用户名和密码进行登录，返回 access_token 和 refresh_token',
         request=LoginSerializer,
@@ -45,6 +46,7 @@ class LogoutAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
+        tags=['认证与账户'],
         summary='用户登出',
         description='用户登出，刷新令牌加入黑名单',
         responses={200: dict}
@@ -65,6 +67,7 @@ class MeAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
+        tags=['认证与账户'],
         summary='获取当前用户信息',
         description='获取当前登录用户的基本信息和权限',
         responses={200: dict}
@@ -104,6 +107,7 @@ class RefreshTokenAPIView(TokenRefreshView):
     """刷新令牌接口 - FR-002 JWT 鉴权与 Refresh Token 续期"""
     
     @extend_schema(
+        tags=['认证与账户'],
         summary='刷新访问令牌',
         description='使用 refresh_token 获取新的 access_token',
         responses={200: dict}
@@ -120,6 +124,7 @@ class MenuAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
+        tags=['认证与账户'],
         summary='获取动态菜单',
         description='根据用户权限返回可显示的菜单列表',
         responses={200: dict}
@@ -224,6 +229,7 @@ class PermissionsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     @extend_schema(
+        tags=['认证与账户'],
         summary='获取用户权限列表',
         description='获取当前登录用户的所有权限码',
         responses={200: dict}
