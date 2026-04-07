@@ -44,7 +44,7 @@ const router = createRouter({
   routes
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach((to) => {
   const authStore = useAuthStore()
 
   // 公开路由，直接通过
@@ -52,27 +52,14 @@ router.beforeEach(async (to) => {
     return true
   }
 
-  // 检查令牌
-  const token = localStorage.getItem('access_token')
-  if (!token) {
+  // 需要认证但未登录，重定向到登录页
+  if (!authStore.isAuthenticated) {
     return { path: '/login' }
-  }
-
-  // 如果还没有获取用户信息，则获取
-  if (!authStore.user) {
-    try {
-      await authStore.fetchCurrentUser()
-    } catch (error) {
-      // 认证失败，重定向到登录页
-      authStore.clearAuth()
-      return { path: '/login' }
-    }
   }
 
   // 检查权限
   if (to.meta.requiredPermission) {
     if (!authStore.hasPermission(to.meta.requiredPermission)) {
-      // 没有权限，返回首页或显示404
       return { path: '/' }
     }
   }

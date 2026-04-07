@@ -3,11 +3,18 @@ from drf_spectacular.utils import extend_schema
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.tokens import RefreshToken, TokenError, AccessToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
 from apps.rbac.models import UserRole
+from apps.accounts.models import LogoutToken
 from .serializers import LoginSerializer
+
+try:
+    from rest_framework_simplejwt.token_blacklist.models import OutstandingToken, BlacklistedToken
+except ImportError:
+    OutstandingToken = None
+    BlacklistedToken = None
 
 
 def api_response(data=None, message='ok', code=0, status=200):
@@ -48,15 +55,50 @@ class LogoutAPIView(APIView):
     @extend_schema(
         tags=['认证与账户'],
         summary='用户登出',
-        description='用户登出，刷新令牌加入黑名单',
+        description='用户登出，刷新令牌和访问令牌加入黑名单',
         responses={200: dict}
     )
     def post(self, request):
         try:
             refresh_token = request.data.get('refresh')
             if refresh_token:
+                # 黑名单化 refresh_token
                 token = RefreshToken(refresh_token)
                 token.blacklist()
+            
+            # 同时黑名单化当前的 access_token
+            # 从请求中获取当前的 access_token 的 jti
+            auth_header = request.META.get('HTTP_AUTHORIZATION', '')
+            if auth_header.startswith('Bearer '):
+                try:
+                    token_str = auth_header[7:]  # 去掉 'Bearer ' 前缀
+                    access_token = AccessToken(token_str)
+                    jti = access_token.get('jti')
+                    
+                    if jti:
+                        # 记录到自定义 LogoutToken 表
+                        LogoutToken.objects.get_or_create(
+                            jti=jti,
+                            defaults={'user': request.user}
+                        )
+                        
+                        # 同时尝试添加到 SimpleJWT 黑名单（后兼容性）
+                        if OutstandingToken is not None and BlacklistedToken is not None:
+                            try:
+                                outstanding_token, _ = OutstandingToken.objects.get_or_create(
+                                    jti=jti,
+                                    defaults={
+                                        'token': token_str,
+                                        'user': request.user
+                                    }
+                                )
+                                BlacklistedToken.objects.get_or_create(token=outstanding_token)
+                            except Exception:
+                                pass  # SimpleJWT 黑名单失败不影响登出
+                except (TokenError, Exception):
+                    # 如果获取或黑名单化 access_token 失败，不影响登出
+                    pass
+            
             return api_response(message='登出成功')
         except Exception as e:
             return api_response(message=f'登出失败: {str(e)}', code=1, status=400)
