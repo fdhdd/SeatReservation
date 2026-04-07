@@ -197,9 +197,13 @@ const fetchRoles = async () => {
   loading.value = true
   try {
     const params = {
-      search: searchForm.code || searchForm.name,
       page: currentPage.value,
       page_size: pageSize.value
+    }
+    // 支持模糊搜索 - 同时搜索 code 和 name 字段
+    const searchQuery = (searchForm.code || '') + ' ' + (searchForm.name || '')
+    if (searchQuery.trim()) {
+      params.search = searchQuery.trim()
     }
     const { data } = await getRoleList(params)
     const rows = extractList(data)
