@@ -78,21 +78,6 @@
                 </div>
               </el-col>
             </el-row>
-
-            <!-- 功能描述 -->
-            <el-row :gutter="20" class="dashboard-row">
-              <el-col :span="24">
-                <div class="info-card">
-                  <h3>模块功能说明</h3>
-                  <p>✅ <strong>认证与权限（RBAC）</strong>: 已实现账号密码登录、JWT鉴权、用户登出、角色/权限管理、菜单动态展示等功能。</p>
-                  <p>📋 <strong>资源档案管理</strong>: 院系、自习室、座位等资源的增删改查功能。</p>
-                  <p>📅 <strong>预约与履约</strong>: 座位搜索、预约创建、冲突检测、签到等核心功能。</p>
-                  <p>🔍 <strong>日志与审计</strong>: 登录日志、操作日志、查询筛选等功能。</p>
-                  <p>🤖 <strong>智能交互</strong>: 自然语言查询、意图识别等AI功能。</p>
-                  <p>🚀 <strong>交付与部署</strong>: CI/CD自动化、容器化部署、Nginx配置等。</p>
-                </div>
-              </el-col>
-            </el-row>
           </el-card>
         </el-main>
       </el-container>

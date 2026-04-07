@@ -35,6 +35,13 @@ http.interceptors.response.use(
   (error) => {
     const originalRequest = error.config
 
+    // 特殊处理：对 /auth/me/ 和 /auth/refresh/ 的 401 错误不重试
+    if (error?.response?.status === 401 && (originalRequest.url.includes('/auth/me/') || originalRequest.url.includes('/auth/refresh/'))) {
+      localStorage.removeItem('access_token')
+      localStorage.removeItem('refresh_token')
+      return Promise.reject(error)
+    }
+
     if (error?.response?.status === 401 && !originalRequest._retry) {
       // 避免无限循环
       if (isRefreshing) {
@@ -52,13 +59,10 @@ http.interceptors.response.use(
       const refreshToken = localStorage.getItem('refresh_token')
       
       if (!refreshToken) {
-        // 没有刷新令牌，清除认证信息并重定向到登录页
+        // 没有刷新令牌，清除认证信息
         localStorage.removeItem('access_token')
         localStorage.removeItem('refresh_token')
         processQueue(error, null)
-        if (window.location.pathname !== '/login') {
-          window.location.href = '/login'
-        }
         return Promise.reject(error)
       }
 
@@ -76,9 +80,6 @@ http.interceptors.response.use(
           processQueue(err, null)
           localStorage.removeItem('access_token')
           localStorage.removeItem('refresh_token')
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login'
-          }
           return Promise.reject(err)
         })
     }

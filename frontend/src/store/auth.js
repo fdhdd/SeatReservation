@@ -9,7 +9,8 @@ export const useAuthStore = defineStore('auth', {
     permissions: [],
     menus: [],
     isLoading: false,
-    error: null
+    error: null,
+    isInitialized: false
   }),
 
   getters: {
@@ -33,6 +34,27 @@ export const useAuthStore = defineStore('auth', {
   },
 
   actions: {
+    async initializeAuth() {
+      // 应用启动时的初始化逻辑
+      const token = localStorage.getItem('access_token')
+      
+      if (!token) {
+        // 没有 token，标记为已初始化但未认证
+        this.isInitialized = true
+        return
+      }
+      
+      // 有 token，尝试获取用户信息
+      try {
+        await this.fetchCurrentUser()
+      } catch (error) {
+        // token 无效或过期，清除认证信息
+        this.clearAuth()
+      } finally {
+        this.isInitialized = true
+      }
+    },
+
     setAuth(user, accessToken, refreshToken = '') {
       this.user = user
       this.accessToken = accessToken
@@ -93,6 +115,7 @@ export const useAuthStore = defineStore('auth', {
       this.menus = []
       localStorage.removeItem('access_token')
       localStorage.removeItem('refresh_token')
+      this.isInitialized = true  // 清空后标记为已初始化
     },
 
     setPermissions(permissions) {
