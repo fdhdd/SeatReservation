@@ -1,0 +1,9 @@
+room_code,seat_no,has_power,is_window,is_active,remark
+A-101,A101-01,true,true,true,靠窗有电源
+A-101,A101-02,false,true,true,靠窗无电源
+A-101,A101-03,true,false,true,中间区域
+A-102,A102-01,true,false,true,靠近门口
+L-301,L301-01,true,true,true,阅读灯区域
+L-301,L301-02,false,false,true,普通座位
+N-001,N001-01,true,false,true,通宵区
+D-201,D201-01,true,true,false,房间停用随座位停用

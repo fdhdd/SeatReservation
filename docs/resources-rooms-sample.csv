@@ -1,0 +1,6 @@
+code,name,building,department,capacity,open_time,close_time,is_overnight,is_active,description
+A-101,第一教学楼A101,第一教学楼,计算机学院,80,07:00,22:00,false,true,普通自习室
+A-102,第一教学楼A102,第一教学楼,计算机学院,60,07:00,22:00,false,true,安静区
+L-301,图书馆三层301,图书馆,公共资源,120,08:00,22:00,false,true,带空调
+N-001,通宵自习室N001,北区综合楼,研究生院,40,00:00,23:59,true,true,24小时开放
+D-201,第二教学楼D201,第二教学楼,软件学院,50,07:30,21:30,false,false,维护中暂不可用

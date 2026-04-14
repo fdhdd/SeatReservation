@@ -4,6 +4,8 @@ import DashboardView from '../views/DashboardView.vue'
 import UserManagement from '../views/admin/UserManagement.vue'
 import RoleManagement from '../views/admin/RoleManagement.vue'
 import PermissionManagement from '../views/admin/PermissionManagement.vue'
+import RoomManagement from '../views/admin/RoomManagement.vue'
+import SeatManagement from '../views/admin/SeatManagement.vue'
 import { useAuthStore } from '../store/auth'
 
 const routes = [
@@ -36,6 +38,18 @@ const routes = [
     name: 'PermissionManagement',
     component: PermissionManagement,
     meta: { requiresAuth: true, requiredPermission: 'permission.manage' }
+  },
+  {
+    path: '/resources/rooms',
+    name: 'RoomManagement',
+    component: RoomManagement,
+    meta: { requiresAuth: true, requiredPermission: 'room.manage' }
+  },
+  {
+    path: '/resources/seats',
+    name: 'SeatManagement',
+    component: SeatManagement,
+    meta: { requiresAuth: true, requiredPermission: 'seat.manage' }
   }
 ]
 
