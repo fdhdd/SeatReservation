@@ -33,6 +33,12 @@
             <el-menu-item v-if="authStore.hasPermission('permission.manage')" index="/admin/permissions">
               <span>权限管理</span>
             </el-menu-item>
+            <el-menu-item v-if="authStore.hasPermission('room.manage')" index="/resources/rooms">
+              <span>自习室管理</span>
+            </el-menu-item>
+            <el-menu-item v-if="authStore.hasPermission('seat.manage')" index="/resources/seats">
+              <span>座位管理</span>
+            </el-menu-item>
           </el-menu>
         </el-aside>
 

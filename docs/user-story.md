@@ -86,9 +86,37 @@ flowchart LR
 
 **作为管理员，我想登记、注销、维护自习室及其属性（支持 csv 等表格的导入）**
 
+验收结果：
+
+* 管理员登录后，可在侧边栏看到“自习室管理”菜单（需要 `room.manage` 权限）。
+* 进入 `/resources/rooms` 页面后，可以对自习室进行搜索、查看、新增、编辑、删除。
+* 自习室属性支持维护：编码、名称、楼宇、院系、容量、开放/关闭时间、是否通宵、是否启用、备注。
+* 页面支持 CSV 批量导入；后端支持表头 `code,name,building,department,capacity,open_time,close_time,is_overnight,is_active,description`。
+* 导入完成后会返回新增/更新/失败数量，并刷新列表。
+
+接口说明：
+
+* `GET/POST /api/v1/resources/rooms/`
+* `PUT/DELETE /api/v1/resources/rooms/{id}/`
+* `POST /api/v1/resources/rooms/import_csv/`
+
 ### Story 1.2.2
 
 **作为管理员，我想登记、注销、维护座位及其属性（支持 csv 等表格的导入）**
+
+验收结果：
+
+* 管理员登录后，可在侧边栏看到“座位管理”菜单（需要 `seat.manage` 权限）。
+* 进入 `/resources/seats` 页面后，可以按关键词和自习室筛选座位，并进行新增、编辑、删除。
+* 座位属性支持维护：所属自习室、座位编号、是否有电源、是否靠窗、是否启用、备注。
+* 页面支持 CSV 批量导入；后端支持表头 `room_code,seat_no,has_power,is_window,is_active,remark`。
+* 座位 CSV 导入会校验 `room_code` 是否存在，导入结果返回新增/更新/失败明细。
+
+接口说明：
+
+* `GET/POST /api/v1/resources/seats/`
+* `PUT/DELETE /api/v1/resources/seats/{id}/`
+* `POST /api/v1/resources/seats/import_csv/`
 
 # Epic 2：座位预订与签到（学生）
 
