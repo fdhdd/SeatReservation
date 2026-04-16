@@ -1,49 +1,7 @@
 <template>
-  <div class="dashboard-page">
-    <el-container>
-      <el-header class="app-header">
-        <div class="header-left">
-          <span class="app-title">自习座位预约系统</span>
-        </div>
-        <div class="header-right">
-          <span v-if="authStore.user" class="user-info">
-            欢迎, {{ authStore.user.username }}
-          </span>
-          <el-dropdown @command="handleCommand">
-            <el-icon class="el-icon--right"><arrow-down /></el-icon>
-            <template #dropdown>
-              <el-dropdown-item command="logout">退出登录</el-dropdown-item>
-            </template>
-          </el-dropdown>
-        </div>
-      </el-header>
-
-      <el-container>
-        <el-aside width="200px" class="app-sidebar">
-          <el-menu :default-active="activeMenu" router>
-            <el-menu-item index="/">
-              <span>仪表板</span>
-            </el-menu-item>
-            <el-menu-item v-if="authStore.hasPermission('user.manage')" index="/admin/users">
-              <span>用户管理</span>
-            </el-menu-item>
-            <el-menu-item v-if="authStore.hasPermission('role.manage')" index="/admin/roles">
-              <span>角色管理</span>
-            </el-menu-item>
-            <el-menu-item v-if="authStore.hasPermission('permission.manage')" index="/admin/permissions">
-              <span>权限管理</span>
-            </el-menu-item>
-            <el-menu-item v-if="authStore.hasPermission('room.manage')" index="/resources/rooms">
-              <span>自习室管理</span>
-            </el-menu-item>
-            <el-menu-item v-if="authStore.hasPermission('seat.manage')" index="/resources/seats">
-              <span>座位管理</span>
-            </el-menu-item>
-          </el-menu>
-        </el-aside>
-
-        <el-main class="app-main">
-          <el-card class="dashboard-card">
+  <AppShell>
+    <div class="dashboard-page">
+      <el-card class="dashboard-card">
             <template #header>
               <span>概览</span>
             </template>
@@ -85,23 +43,41 @@
               </el-col>
             </el-row>
           </el-card>
-        </el-main>
-      </el-container>
-    </el-container>
-  </div>
+
+      <el-row v-if="authStore.hasPermission('reservation.view')" :gutter="20" class="dashboard-row">
+        <el-col :xs="24" :md="12">
+          <el-card class="quick-card" shadow="hover" @click="router.push('/reservations/select')">
+            <h3>预约选座</h3>
+            <p>按日期、时间、电源和靠窗条件筛选可预约座位。</p>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :md="12">
+          <el-card class="quick-card" shadow="hover" @click="router.push('/reservations/my')">
+            <h3>我的预约</h3>
+            <p>查看自己当前的预约记录，并对未开始的预约执行取消。</p>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :md="12">
+          <el-card class="quick-card" shadow="hover" @click="router.push('/notifications/inbox')">
+            <h3>收件箱</h3>
+            <p>查看预约开始前提醒、签到提醒和超时取消通知。</p>
+          </el-card>
+        </el-col>
+      </el-row>
+    </div>
+  </AppShell>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
-import { useRoute, useRouter } from 'vue-router'
+import { onMounted } from 'vue'
+import { ElMessage } from 'element-plus'
+import { useRouter } from 'vue-router'
+
+import AppShell from '@/components/AppShell.vue'
 import { useAuthStore } from '@/store/auth'
-import { ArrowDown } from '@element-plus/icons-vue'
 
 const router = useRouter()
-const route = useRoute()
 const authStore = useAuthStore()
-const activeMenu = computed(() => route.path)
 
 onMounted(async () => {
   // 如果还没有获取用户信息，则获取
@@ -114,64 +90,13 @@ onMounted(async () => {
     }
   }
 })
-
-const handleCommand = async (command) => {
-  if (command === 'logout') {
-    ElMessageBox.confirm('确定要退出登录吗？', '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-    }).then(async () => {
-      try {
-        await authStore.logout()
-        ElMessage.success('登出成功')
-        router.push('/login')
-      } catch (error) {
-        ElMessage.error('登出失败')
-      }
-    }).catch(() => {})
-  }
-}
 </script>
 
 <style scoped>
 .dashboard-page {
-  height: 100%;
-}
-
-.app-header {
-  background-color: #409eff;
-  color: white;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-}
-
-.header-left .app-title {
-  font-size: 18px;
-  font-weight: bold;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
+  flex-direction: column;
   gap: 20px;
-}
-
-.user-info {
-  font-size: 14px;
-}
-
-.app-sidebar {
-  background-color: #f5f7fa;
-  border-right: 1px solid #e6e6e6;
-}
-
-.app-main {
-  background-color: #f5f7fa;
-  padding: 24px;
 }
 
 .dashboard-card {
@@ -229,5 +154,25 @@ const handleCommand = async (command) => {
 
 .info-card p strong {
   color: #303133;
+}
+
+.quick-card {
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.quick-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(64, 158, 255, 0.12);
+}
+
+.quick-card h3 {
+  margin: 0 0 10px;
+}
+
+.quick-card p {
+  margin: 0;
+  color: #606266;
+  line-height: 1.6;
 }
 </style>

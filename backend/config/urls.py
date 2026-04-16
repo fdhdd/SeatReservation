@@ -10,4 +10,6 @@ urlpatterns = [
     path('api/v1/auth/', include('apps.accounts.urls')),
     path('api/v1/rbac/', include('apps.rbac.urls')),
     path('api/v1/resources/', include('apps.resources.urls')),
+    path('api/v1/reservations/', include('apps.reservations.urls')),
+    path('api/v1/notifications/', include('apps.notifications.urls')),
 ]

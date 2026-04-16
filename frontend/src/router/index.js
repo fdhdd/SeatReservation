@@ -4,8 +4,12 @@ import DashboardView from '../views/DashboardView.vue'
 import UserManagement from '../views/admin/UserManagement.vue'
 import RoleManagement from '../views/admin/RoleManagement.vue'
 import PermissionManagement from '../views/admin/PermissionManagement.vue'
+import ReservationManagement from '../views/admin/ReservationManagement.vue'
 import RoomManagement from '../views/admin/RoomManagement.vue'
 import SeatManagement from '../views/admin/SeatManagement.vue'
+import SeatReservationView from '../views/student/SeatReservationView.vue'
+import MyReservationsView from '../views/student/MyReservationsView.vue'
+import InboxView from '../views/student/InboxView.vue'
 import { useAuthStore } from '../store/auth'
 
 const routes = [
@@ -40,6 +44,12 @@ const routes = [
     meta: { requiresAuth: true, requiredPermission: 'permission.manage' }
   },
   {
+    path: '/reservations/list',
+    name: 'ReservationManagement',
+    component: ReservationManagement,
+    meta: { requiresAuth: true, requiredPermission: 'reservation.manage' }
+  },
+  {
     path: '/resources/rooms',
     name: 'RoomManagement',
     component: RoomManagement,
@@ -50,6 +60,24 @@ const routes = [
     name: 'SeatManagement',
     component: SeatManagement,
     meta: { requiresAuth: true, requiredPermission: 'seat.manage' }
+  },
+  {
+    path: '/reservations/select',
+    name: 'SeatReservation',
+    component: SeatReservationView,
+    meta: { requiresAuth: true, requiredPermission: 'reservation.view' }
+  },
+  {
+    path: '/notifications/inbox',
+    name: 'Inbox',
+    component: InboxView,
+    meta: { requiresAuth: true, requiredPermission: 'reservation.view' }
+  },
+  {
+    path: '/reservations/my',
+    name: 'MyReservations',
+    component: MyReservationsView,
+    meta: { requiresAuth: true, requiredPermission: 'reservation.view' }
   }
 ]
 
