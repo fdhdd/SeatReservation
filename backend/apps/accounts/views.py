@@ -1,5 +1,6 @@
 from django.contrib.auth.models import User
 from drf_spectacular.utils import extend_schema
+from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -34,7 +35,16 @@ class LoginAPIView(APIView):
     )
     def post(self, request):
         serializer = LoginSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
+        if not serializer.is_valid():
+            errors = serializer.errors
+            message = (
+                errors.get('non_field_errors', [None])[0]
+                or errors.get('username', [None])[0]
+                or errors.get('password', [None])[0]
+                or '登录失败'
+            )
+            return api_response(message=str(message), code=1, status=status.HTTP_400_BAD_REQUEST)
+
         user = serializer.validated_data['user']
         refresh = RefreshToken.for_user(user)
 
