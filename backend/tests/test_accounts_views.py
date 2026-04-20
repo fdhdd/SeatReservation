@@ -43,6 +43,22 @@ def test_login_success_returns_tokens_and_user_info(api_client):
     assert response.data["data"]["user"]["username"] == "alice"
 
 
+def test_login_returns_clear_message_for_frozen_user(api_client):
+    user = User.objects.create_user(username="frozen_user", password="123456")
+    user.is_active = False
+    user.save(update_fields=["is_active"])
+
+    response = api_client.post(
+        "/api/v1/auth/login/",
+        {"username": "frozen_user", "password": "123456"},
+        format="json",
+    )
+
+    assert response.status_code == 400
+    assert response.data["code"] == 1
+    assert response.data["message"] == "该账号已被冻结，请联系管理员"
+
+
 def test_me_returns_role_and_permissions(api_client):
     user = _create_user_with_permissions("bob", ["reservation.view", "audit.view"])
     api_client.force_authenticate(user=user)

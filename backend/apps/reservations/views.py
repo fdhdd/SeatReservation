@@ -88,10 +88,17 @@ def expire_overdue_reservations(now=None):
 
 
 def _apply_admin_filters(queryset, params):
+    validated = _validate_admin_filters(params)
+    return _apply_validated_admin_filters(queryset, validated)
+
+
+def _validate_admin_filters(params):
     serializer = AdminReservationQuerySerializer(data=params)
     serializer.is_valid(raise_exception=True)
-    validated = serializer.validated_data
+    return serializer.validated_data
 
+
+def _apply_validated_admin_filters(queryset, validated):
     if 'room' in validated:
         queryset = queryset.filter(seat__room_id=validated['room'])
     if 'seat' in validated:
@@ -111,6 +118,37 @@ def _apply_admin_filters(queryset, params):
         queryset = queryset.filter(user__username__icontains=validated['user_keyword'])
 
     return queryset
+
+
+def _build_turnover_overview(reservation_queryset, validated_filters):
+    seat_queryset = Seat.objects.filter(is_active=True, room__is_active=True)
+    if 'room' in validated_filters:
+        seat_queryset = seat_queryset.filter(room_id=validated_filters['room'])
+    if 'seat' in validated_filters:
+        seat_queryset = seat_queryset.filter(id=validated_filters['seat'])
+
+    total_active_seats = seat_queryset.count()
+    occupied_seat_ids = reservation_queryset.exclude(status=Reservation.Status.CANCELLED).values_list(
+        'seat_id',
+        flat=True,
+    )
+    occupied_seats = seat_queryset.filter(id__in=occupied_seat_ids).distinct().count()
+    idle_seats = max(total_active_seats - occupied_seats, 0)
+
+    if total_active_seats == 0:
+        occupancy_rate = 0.0
+        idle_rate = 0.0
+    else:
+        occupancy_rate = round(occupied_seats / total_active_seats * 100, 2)
+        idle_rate = round(idle_seats / total_active_seats * 100, 2)
+
+    return {
+        'total_active_seats': total_active_seats,
+        'occupied_seats': occupied_seats,
+        'idle_seats': idle_seats,
+        'occupancy_rate': occupancy_rate,
+        'idle_rate': idle_rate,
+    }
 
 
 class ReservationRulesAPIView(APIView):
@@ -172,7 +210,8 @@ class ReservationViewSet(GenericViewSet):
     @check_permission('reservation.manage')
     def list(self, request, *args, **kwargs):
         expire_overdue_reservations()
-        queryset = _apply_admin_filters(self.get_queryset(), request.query_params).order_by(
+        validated_filters = _validate_admin_filters(request.query_params)
+        queryset = _apply_validated_admin_filters(self.get_queryset(), validated_filters).order_by(
             '-reservation_date', '-start_time', '-created_at'
         )
         return api_response(data=ReservationSerializer(queryset, many=True).data, message='获取预约列表成功')
@@ -234,11 +273,13 @@ class ReservationViewSet(GenericViewSet):
     @check_permission('reservation.manage')
     def stats(self, request):
         expire_overdue_reservations()
-        queryset = _apply_admin_filters(self.get_queryset(), request.query_params)
+        validated_filters = _validate_admin_filters(request.query_params)
+        queryset = _apply_validated_admin_filters(self.get_queryset(), validated_filters)
         status_counts = {
             item['status']: item['count']
             for item in queryset.values('status').annotate(count=Count('id'))
         }
+        turnover = _build_turnover_overview(queryset, validated_filters)
         room_usage = list(
             queryset.values('seat__room__code', 'seat__room__name')
             .annotate(
@@ -260,6 +301,7 @@ class ReservationViewSet(GenericViewSet):
                 'cancelled': queryset.filter(status=Reservation.Status.CANCELLED).count(),
                 'completed': queryset.filter(status=Reservation.Status.COMPLETED).count(),
                 'status_counts': status_counts,
+                'turnover': turnover,
                 'room_usage': [
                     {
                         'room_code': item['seat__room__code'],
