@@ -1,0 +1,44 @@
+{
+  "login_status": 200,
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "chat_status": 200,
+  "chat_response": {
+    "conversation_id": 11,
+    "user_message": {
+      "id": 21,
+      "role": "user",
+      "content": "你好",
+      "intent": "",
+      "params": {},
+      "created_at": "2026-04-21T21:00:38.252195+08:00"
+    },
+    "assistant_message": {
+      "id": 22,
+      "role": "assistant",
+      "content": "您有 1 个预约：\n- 2026-04-22 08:00-10:00 第一教学楼A101 A101-01 (已取消)",
+      "intent": "query_user_reservations",
+      "params": {
+        "date": null,
+        "start_time": null,
+        "duration_hours": null,
+        "has_power": null,
+        "is_window": null,
+        "room_code_or_name": null,
+        "keywords": null
+      },
+      "created_at": "2026-04-21T21:00:46.129769+08:00"
+    },
+    "data": {
+      "reservations": [
+        {
+          "date": "2026-04-22",
+          "time": "08:00-10:00",
+          "room": "第一教学楼A101",
+          "seat": "A101-01",
+          "status": "已取消",
+          "checked_in": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,80 @@
+STDOUT:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+django: version: 6.0.3, settings: config.settings.test (from ini)
+rootdir: d:\HuaweiMoveData\Users\23038\Desktop\软件过程管理项目\SeatReservation\backend
+configfile: pytest.ini
+plugins: anyio-4.13.0, django-4.12.0
+collecting ... collected 2 items
+
+tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_with_user_reservations FAILED [ 50%]
+tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_unknown FAILED [100%]
+
+================================== FAILURES ===================================
+_ TestDeepSeekAssistantIntentExtraction.test_extract_intent_with_user_reservations _
+
+self = <test_assistant_views.TestDeepSeekAssistantIntentExtraction object at 0x000001C238577610>
+mock_extract = <MagicMock name='extract_intent' id='1933720842128'>
+student_user = <User: student>, sample_room = <StudyRoom: A101 - 第一教学楼A101>
+sample_seat = <Seat: A101 - A101-01>
+
+    @patch("apps.assistant.views.DeepSeekAssistant.extract_intent")
+    def test_extract_intent_with_user_reservations(self, mock_extract, student_user, sample_room, sample_seat):
+        mock_extract.return_value = {
+            "intent": "query_user_reservations",
+            "response": "您有1个预约",
+            "parameters": {}
+        }
+    
+>       assistant = mock_extract.__self__
+                    ^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_assistant_views.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <MagicMock name='extract_intent' id='1933720842128'>, name = '__self__'
+
+    def __getattr__(self, name):
+        if name in {'_mock_methods', '_mock_unsafe'}:
+            raise AttributeError(name)
+        elif self._mock_methods is not None:
+            if name not in self._mock_methods or name in _all_magics:
+                raise AttributeError("Mock object has no attribute %r" % name)
+        elif _is_magic(name):
+>           raise AttributeError(name)
+E           AttributeError: __self__
+
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\mock.py:699: AttributeError
+---------------------------- Captured stderr setup ----------------------------
+Creating test database for alias 'default'...
+
+______ TestDeepSeekAssistantIntentExtraction.test_extract_intent_unknown ______
+
+self = <test_assistant_views.TestDeepSeekAssistantIntentExtraction object at 0x000001C239A15BD0>
+student_user = <User: student>
+
+    def test_extract_intent_unknown(self, student_user):
+        from apps.assistant.views import DeepSeekAssistant
+    
+        assistant = DeepSeekAssistant()
+        result = assistant.extract_intent("随机无效输入 xyz123", student_user)
+    
+>       assert result["intent"] in ["unknown", "error"]
+E       AssertionError: assert 'query_available_seats' in ['unknown', 'error']
+
+tests\test_assistant_views.py:243: AssertionError
+-------------------------- Captured stderr teardown ---------------------------
+Destroying test database for alias 'default'...
+
+=========================== short test summary info ===========================
+FAILED tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_with_user_reservations
+FAILED tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_unknown
+============================== 2 failed in 8.08s ==============================
+
+
+STDERR:
+
+
+RETURN CODE:
+1
