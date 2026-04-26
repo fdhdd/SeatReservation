@@ -1,5 +1,14 @@
 # CodeArts 双流水线说明
 
+## 重要说明（CodeArts 路径要求）
+
+CodeArts 流水线文件统一放在仓库内 `.codearts/workflow/` 下：
+
+- 后端流水线：`.codearts/workflow/codearts-pipeline.yml`
+- 前端流水线：`.codearts/workflow/codearts-pipeline-frontend.yml`
+
+本目录下的 `backend-ci.yml`、`frontend-ci.yml` 作为模板参考保留。建议在 CodeArts 中分别创建两条流水线，并分别绑定上述两个文件。
+
 ## 流水线拆分
 
 - `frontend-ci-cd`

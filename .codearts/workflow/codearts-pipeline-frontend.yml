@@ -1,0 +1,61 @@
+name: seat-reservation-frontend-ci-cd
+
+# Frontend pipeline entry.
+# Recommended variables:
+# IMAGE_REGISTRY, FRONTEND_IMAGE_NAME, IMAGE_TAG
+# TEST_FRONTEND_HOST, PROD_FRONTEND_HOST
+# VITE_API_BASE_URL_TEST, VITE_API_BASE_URL_PROD
+
+stages:
+  - install
+  - test
+  - build
+  - deploy_test
+  - smoke
+  - approve_prod
+  - deploy_prod
+
+jobs:
+  frontend_install:
+    stage: install
+    script:
+      - cd frontend
+      - npm ci
+
+  frontend_test:
+    stage: test
+    script:
+      - cd frontend
+      - npm run test
+      - npm run coverage
+
+  frontend_build_test:
+    stage: build
+    script:
+      - docker build -f deploy/docker/frontend.Dockerfile --build-arg VITE_API_BASE_URL=${VITE_API_BASE_URL_TEST} -t ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} .
+      - docker push ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+
+  deploy_test:
+    stage: deploy_test
+    script:
+      - echo "Deploy frontend image to test ECS/K8s"
+      - echo "frontend=${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
+
+  smoke:
+    stage: smoke
+    script:
+      - curl -fsS ${TEST_FRONTEND_HOST}/
+
+  approve_prod:
+    stage: approve_prod
+    when: manual
+    script:
+      - echo "Approve production deployment"
+
+  deploy_prod:
+    stage: deploy_prod
+    script:
+      - docker build -f deploy/docker/frontend.Dockerfile --build-arg VITE_API_BASE_URL=${VITE_API_BASE_URL_PROD} -t ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} .
+      - docker push ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+      - echo "Deploy frontend image to prod ECS/K8s"
+      - echo "frontend=${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"

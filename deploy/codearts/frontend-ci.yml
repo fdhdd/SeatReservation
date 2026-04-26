@@ -1,5 +1,8 @@
 name: frontend-ci-cd
 
+# Reference template. Actual CodeArts entry file:
+# .codearts/workflow/codearts-pipeline.yml
+
 stages:
   - install
   - test
@@ -24,16 +27,17 @@ jobs:
   build:
     stage: build
     script:
-      - cd frontend
-      - npm run build
+      - docker build -f deploy/docker/frontend.Dockerfile --build-arg VITE_API_BASE_URL=${VITE_API_BASE_URL_TEST} -t ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} .
+      - docker push ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
   deploy_test:
     stage: deploy_test
     script:
-      - echo "Deploy frontend to test"
+      - echo "Deploy frontend image to test ECS/K8s"
+      - echo "${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
   smoke:
     stage: smoke
     script:
-      - echo "Smoke test frontend"
+      - curl -fsS ${TEST_FRONTEND_HOST}/
   approve_prod:
     stage: approve_prod
     when: manual
@@ -42,4 +46,7 @@ jobs:
   deploy_prod:
     stage: deploy_prod
     script:
-      - echo "Deploy frontend to prod"
+      - docker build -f deploy/docker/frontend.Dockerfile --build-arg VITE_API_BASE_URL=${VITE_API_BASE_URL_PROD} -t ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG} .
+      - docker push ${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}
+      - echo "Deploy frontend image to prod ECS/K8s"
+      - echo "${IMAGE_REGISTRY}/${FRONTEND_IMAGE_NAME}:${IMAGE_TAG}"
