@@ -1,8 +1,10 @@
 name: backend-ci-cd
 
+# Reference template. Actual CodeArts entry file:
+# .codearts/workflow/codearts-pipeline.yml
+
 stages:
   - install
-  - lint
   - test
   - build
   - deploy_test
@@ -16,10 +18,6 @@ jobs:
     script:
       - cd backend
       - pip install -r requirements.txt
-  lint:
-    stage: lint
-    script:
-      - echo "Run backend lint here"
   test:
     stage: test
     script:
@@ -28,15 +26,17 @@ jobs:
   build:
     stage: build
     script:
-      - echo "Build backend image"
+      - docker build -f deploy/docker/backend.Dockerfile -t ${IMAGE_REGISTRY}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG} .
+      - docker push ${IMAGE_REGISTRY}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}
   deploy_test:
     stage: deploy_test
     script:
-      - echo "Deploy backend to test"
+      - echo "Deploy backend image to test ECS/K8s"
+      - echo "${IMAGE_REGISTRY}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"
   smoke:
     stage: smoke
     script:
-      - echo "Smoke test backend"
+      - curl -fsS ${TEST_BACKEND_HOST}/api/v1/schema/
   approve_prod:
     stage: approve_prod
     when: manual
@@ -45,4 +45,5 @@ jobs:
   deploy_prod:
     stage: deploy_prod
     script:
-      - echo "Deploy backend to prod"
+      - echo "Deploy backend image to prod ECS/K8s"
+      - echo "${IMAGE_REGISTRY}/${BACKEND_IMAGE_NAME}:${IMAGE_TAG}"

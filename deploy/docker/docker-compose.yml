@@ -20,7 +20,9 @@ services:
     depends_on:
       - mysql
     env_file:
-      - ../env/backend.dev.env
+      - ../../backend/.env
+    environment:
+      DB_HOST: mysql
     ports:
       - "8000:8000"
 
