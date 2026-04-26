@@ -1,0 +1,16 @@
+.git
+.gitignore
+.codearts
+.vscode
+
+backend/.env
+backend/.pytest_cache
+backend/.venv
+backend/**/__pycache__
+backend/**/*.pyc
+
+frontend/dist
+frontend/node_modules
+
+docs
+integration_tests
