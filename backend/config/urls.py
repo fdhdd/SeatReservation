@@ -13,4 +13,5 @@ urlpatterns = [
     path('api/v1/reservations/', include('apps.reservations.urls')),
     path('api/v1/violations/', include('apps.violations.urls')),
     path('api/v1/notifications/', include('apps.notifications.urls')),
+    path('api/v1/assistant/', include('apps.assistant.urls')),
 ]

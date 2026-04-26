@@ -1,0 +1,424 @@
+STDOUT:
+============================= test session starts =============================
+platform win32 -- Python 3.14.4, pytest-9.0.3, pluggy-1.6.0 -- C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\python.exe
+cachedir: .pytest_cache
+django: version: 6.0.3, settings: config.settings.test (from ini)
+rootdir: d:\HuaweiMoveData\Users\23038\Desktop\软件过程管理项目\SeatReservation\backend
+configfile: pytest.ini
+plugins: anyio-4.13.0, django-4.12.0
+collecting ... collected 22 items
+
+tests/test_assistant_views.py::TestConversationAPI::test_create_conversation PASSED [  4%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_requires_authentication PASSED [  9%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_mock_intent PASSED [ 13%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_query_available_seats ERROR [ 18%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_search_seats_with_conditions ERROR [ 22%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_book_seat_intent PASSED [ 27%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_conversation_id PASSED [ 31%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_error_handling PASSED [ 36%]
+tests/test_assistant_views.py::TestConversationAPI::test_get_conversation_messages PASSED [ 40%]
+tests/test_assistant_views.py::TestConversationAPI::test_get_messages_requires_authentication PASSED [ 45%]
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_invalid_conversation_id PASSED [ 50%]
+tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_with_user_reservations ERROR [ 54%]
+tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_unknown FAILED [ 59%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_query_available_seats ERROR [ 63%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_query_user_reservations_empty PASSED [ 68%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_query_user_reservations_with_data ERROR [ 72%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_search_seats_by_power ERROR [ 77%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_search_seats_by_window ERROR [ 81%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_book_seat_returns_redirect PASSED [ 86%]
+tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_unknown_intent PASSED [ 90%]
+tests/test_assistant_views.py::TestChatRequestValidation::test_chat_message_required PASSED [ 95%]
+tests/test_assistant_views.py::TestChatRequestValidation::test_chat_message_too_long PASSED [100%]
+
+=================================== ERRORS ====================================
+____ ERROR at setup of TestConversationAPI.test_chat_query_available_seats ____
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestConversationAPI.test_chat_search_seats_with_conditions _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestDeepSeekAssistantIntentExtraction.test_extract_intent_with_user_reservations _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestDeepSeekAssistantProcessIntent.test_query_available_seats _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestDeepSeekAssistantProcessIntent.test_query_user_reservations_with_data _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestDeepSeekAssistantProcessIntent.test_search_seats_by_power _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+_ ERROR at setup of TestDeepSeekAssistantProcessIntent.test_search_seats_by_window _
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   sqlite3.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+
+The above exception was the direct cause of the following exception:
+tests\test_assistant_views.py:43: in sample_room
+    room = StudyRoom.objects.create(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:669: in create
+    obj.save(force_insert=True, using=self.db)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:874: in save
+    self.save_base(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:966: in save_base
+    updated = self._save_table(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1169: in _save_table
+    results = self._do_insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\base.py:1220: in _do_insert
+    return manager._insert(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\manager.py:87: in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\query.py:1918: in _insert
+    return query.get_compiler(using=using).execute_sql(returning_fields)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\models\sql\compiler.py:1925: in execute_sql
+    cursor.execute(sql, params)
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:79: in execute
+    return self._execute_with_wrappers(
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:92: in _execute_with_wrappers
+    return executor(sql, params, many, context)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:100: in _execute
+    with self.db.wrap_database_errors:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\utils.py:94: in __exit__
+    raise dj_exc_value.with_traceback(traceback) from exc_value
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\utils.py:105: in _execute
+    return self.cursor.execute(sql, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\django\db\backends\sqlite3\base.py:359: in execute
+    return super().execute(query, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   django.db.utils.IntegrityError: NOT NULL constraint failed: resources_study_room.open_time
+================================== FAILURES ===================================
+______ TestDeepSeekAssistantIntentExtraction.test_extract_intent_unknown ______
+tests\test_assistant_views.py:245: in test_extract_intent_unknown
+    assert result["intent"] in ["unknown", "error"]
+E   AssertionError: assert 'query_available_seats' in ['unknown', 'error']
+============================== warnings summary ===============================
+tests/test_assistant_views.py: 11 warnings
+  C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\jwt\api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 28 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    return self._jws.encode(
+
+tests/test_assistant_views.py::TestConversationAPI::test_create_conversation
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_mock_intent
+tests/test_assistant_views.py::TestConversationAPI::test_chat_book_seat_intent
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_conversation_id
+tests/test_assistant_views.py::TestConversationAPI::test_chat_error_handling
+tests/test_assistant_views.py::TestConversationAPI::test_get_conversation_messages
+tests/test_assistant_views.py::TestConversationAPI::test_chat_with_invalid_conversation_id
+tests/test_assistant_views.py::TestChatRequestValidation::test_chat_message_required
+tests/test_assistant_views.py::TestChatRequestValidation::test_chat_message_too_long
+  C:\Users\23038\AppData\Local\Python\pythoncore-3.14-64\Lib\site-packages\jwt\api_jwt.py:365: InsecureKeyLengthWarning: The HMAC key is 28 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
+    decoded = self.decode_complete(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_unknown
+ERROR tests/test_assistant_views.py::TestConversationAPI::test_chat_query_available_seats
+ERROR tests/test_assistant_views.py::TestConversationAPI::test_chat_search_seats_with_conditions
+ERROR tests/test_assistant_views.py::TestDeepSeekAssistantIntentExtraction::test_extract_intent_with_user_reservations
+ERROR tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_query_available_seats
+ERROR tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_query_user_reservations_with_data
+ERROR tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_search_seats_by_power
+ERROR tests/test_assistant_views.py::TestDeepSeekAssistantProcessIntent::test_search_seats_by_window
+============ 1 failed, 14 passed, 20 warnings, 7 errors in 12.85s =============
+
+
+STDERR:
+
+
+RETURN CODE:
+1

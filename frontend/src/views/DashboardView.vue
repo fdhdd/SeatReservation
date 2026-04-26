@@ -65,19 +65,30 @@
         </el-col>
       </el-row>
     </div>
+
+    <!-- 智能助手聊天框 - 仅学生端显示 -->
+    <div v-if="isStudent" style="display: flex; justify-content: flex-end; margin-top: 32px;">
+      <ChatWidget />
+    </div>
   </AppShell>
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
 import { useRouter } from 'vue-router'
 
 import AppShell from '@/components/AppShell.vue'
+import ChatWidget from '@/components/ChatWidget.vue'
 import { useAuthStore } from '@/store/auth'
 
 const router = useRouter()
 const authStore = useAuthStore()
+
+// 仅学生端显示智能助手（有预约查看权限但无用户管理权限）
+const isStudent = computed(() =>
+  authStore.hasPermission('reservation.view') && !authStore.hasPermission('user.manage')
+)
 
 onMounted(async () => {
   // 如果还没有获取用户信息，则获取
