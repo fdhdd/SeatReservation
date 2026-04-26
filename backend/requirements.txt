@@ -6,3 +6,7 @@ drf-spectacular==0.29.0
 django-cors-headers==4.9.0
 django-filter==25.2
 python-dotenv==1.2.2
+httpx==0.28.1
+openai==2.6.1
+pytest==9.0.1
+pytest-django==4.11.1

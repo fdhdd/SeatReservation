@@ -34,9 +34,9 @@ class Reservation(models.Model):
         db_table = 'reservations_reservation'
         ordering = ['reservation_date', 'start_time', '-created_at']
         indexes = [
-            models.Index(fields=['reservation_date']),
-            models.Index(fields=['user', 'reservation_date']),
-            models.Index(fields=['seat', 'reservation_date', 'start_time', 'end_time']),
+            models.Index(fields=['reservation_date'], name='reservation_date_idx'),
+            models.Index(fields=['user', 'reservation_date'], name='reservation_user_date_idx'),
+            models.Index(fields=['seat', 'reservation_date', 'start_time', 'end_time'], name='reservation_seat_time_idx'),
         ]
         constraints = [
             models.CheckConstraint(

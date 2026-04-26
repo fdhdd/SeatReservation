@@ -6,7 +6,7 @@ from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema
+from drf_spectacular.utils import extend_schema, extend_schema_view
 
 from openai import OpenAI
 from httpx import Timeout
@@ -346,6 +346,13 @@ class DeepSeekAssistant:
         }
 
 
+@extend_schema_view(
+    list=extend_schema(tags=['助手'], summary='获取对话列表'),
+    retrieve=extend_schema(tags=['助手'], summary='获取对话详情'),
+    update=extend_schema(tags=['助手'], summary='更新对话'),
+    partial_update=extend_schema(tags=['助手'], summary='部分更新对话'),
+    destroy=extend_schema(tags=['助手'], summary='删除对话'),
+)
 class ConversationViewSet(viewsets.ModelViewSet):
     queryset = Conversation.objects.all()
     serializer_class = ConversationSerializer

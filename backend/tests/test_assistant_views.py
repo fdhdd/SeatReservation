@@ -278,12 +278,14 @@ class TestDeepSeekAssistantProcessIntent:
 
     def test_query_user_reservations_with_data(self, student_user, sample_room, sample_seat):
         from apps.assistant.views import DeepSeekAssistant
-        from datetime import time
+        from datetime import date, time, timedelta
+
+        future_date = date.today() + timedelta(days=1)
 
         Reservation.objects.create(
             user=student_user,
             seat=sample_seat,
-            reservation_date="2026-04-22",
+            reservation_date=future_date,
             start_time=time(8, 0),
             end_time=time(10, 0),
             status=Reservation.Status.CONFIRMED

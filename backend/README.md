@@ -28,3 +28,9 @@ python manage.py runserver
 - ReDoc: `/api/v1/redoc/`
 
 以上地址将作为 Apifox 的在线拉取入口。
+
+## 测试文件规范
+
+- 自动化测试统一放在 `tests/` 下，由 pytest 收集执行。
+- 手工调试脚本统一放在 `tests/manual/` 下，避免污染 backend 根目录。
+- 手工脚本文件名不要使用 `test_` 前缀，避免被 pytest 误收集。
