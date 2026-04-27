@@ -26,6 +26,7 @@ from .serializers import (
 LLM_API_KEY = "FjuK_dETiSnoa1A_TzmanjhK9j4fMg9xYXs6QGnNSkD69QXBDdHT2Q-49aVU2E3MCwFZyDYNrAHEwqPg0ep0oQ"
 LLM_BASE_URL = "https://api.modelarts-maas.com/openai/v1"
 LLM_MODEL = "glm-5"
+LLM_TIMEOUT_SECONDS = 45.0
 
 
 class ReservationAssistant:
@@ -35,15 +36,33 @@ class ReservationAssistant:
         self.api_key = api_key or LLM_API_KEY
         self.base_url = base_url or LLM_BASE_URL
         self.model = model or LLM_MODEL
-        timeout = Timeout(30.0, connect=10.0)
-        self.client = OpenAI(
+        self.timeout_seconds = LLM_TIMEOUT_SECONDS
+        self.client = None
+
+    def _get_client(self):
+        timeout = Timeout(
+            self.timeout_seconds,
+            connect=min(5.0, self.timeout_seconds),
+            read=self.timeout_seconds,
+            write=min(5.0, self.timeout_seconds),
+            pool=min(5.0, self.timeout_seconds),
+        )
+        return OpenAI(
             api_key=self.api_key,
             base_url=self.base_url,
             timeout=timeout,
+            max_retries=0,
         )
 
     def extract_intent(self, user_message, user):
         """调用大模型提取用户意图和参数"""
+
+        if not self.api_key:
+            return {
+                'intent': 'error',
+                'response': '模型服务未配置，请联系管理员配置 ASSISTANT_LLM_API_KEY。',
+                'parameters': {}
+            }
 
         # 获取用户的预约和座位信息用于上下文
         today = date.today()
@@ -95,7 +114,9 @@ class ReservationAssistant:
 请只返回JSON，不要添加其他文本。"""
 
         try:
-            response = self.client.chat.completions.create(
+            client = self.client or self._get_client()
+            self.client = client
+            response = client.chat.completions.create(
                 model=self.model,
                 messages=[
                     {
@@ -105,7 +126,7 @@ class ReservationAssistant:
                 ],
                 temperature=0.7,
                 max_tokens=1000,
-                timeout=30,
+                timeout=self.timeout_seconds,
             )
 
             if response.choices:
@@ -131,10 +152,10 @@ class ReservationAssistant:
                     'response': 'API无响应',
                     'parameters': {}
                 }
-        except Exception as e:
+        except Exception as exc:
             return {
                 'intent': 'error',
-                'response': f'处理错误: {str(e)}',
+                'response': f'模型服务暂时不可用，请稍后再试。错误信息: {str(exc)}',
                 'parameters': {}
             }
 
