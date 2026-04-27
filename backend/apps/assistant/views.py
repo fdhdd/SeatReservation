@@ -1,20 +1,18 @@
 import json
-from datetime import date
-from django.db import models
-from django.utils import timezone
-from rest_framework import viewsets, status
+import re
+from datetime import date, datetime, timedelta
+
+from django.db.models import Q
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from httpx import Timeout
+from openai import OpenAI
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
-from drf_spectacular.utils import extend_schema, extend_schema_view
 
-from openai import OpenAI
-from httpx import Timeout
-
-from apps.rbac.permissions import check_permission
 from apps.reservations.models import Reservation
-from apps.resources.models import Seat, StudyRoom
-
+from apps.resources.models import Seat
 from .models import Conversation, Message
 from .serializers import (
     ChatRequestSerializer,
@@ -24,29 +22,29 @@ from .serializers import (
 )
 
 
-# DeepSeek API配置
-DEEPSEEK_API_KEY = "sk-94876237e69746ce976390ca5865dd09"
-DEEPSEEK_BASE_URL = "https://api.deepseek.com/v1"
-DEEPSEEK_MODEL = "deepseek-chat"
+# 大模型 API 配置
+LLM_API_KEY = "FjuK_dETiSnoa1A_TzmanjhK9j4fMg9xYXs6QGnNSkD69QXBDdHT2Q-49aVU2E3MCwFZyDYNrAHEwqPg0ep0oQ"
+LLM_BASE_URL = "https://api.modelarts-maas.com/openai/v1"
+LLM_MODEL = "glm-5"
 
 
-class DeepSeekAssistant:
-    """DeepSeek助手封装"""
+class ReservationAssistant:
+    """座位预约智能助手"""
 
     def __init__(self, api_key=None, base_url=None, model=None):
-        self.api_key = api_key or DEEPSEEK_API_KEY
-        self.base_url = base_url or DEEPSEEK_BASE_URL
-        self.model = model or DEEPSEEK_MODEL
+        self.api_key = api_key or LLM_API_KEY
+        self.base_url = base_url or LLM_BASE_URL
+        self.model = model or LLM_MODEL
         timeout = Timeout(30.0, connect=10.0)
         self.client = OpenAI(
             api_key=self.api_key,
             base_url=self.base_url,
-            timeout=timeout
+            timeout=timeout,
         )
-    
+
     def extract_intent(self, user_message, user):
-        """使用Qwen提取用户意图和参数"""
-        
+        """调用大模型提取用户意图和参数"""
+
         # 获取用户的预约和座位信息用于上下文
         today = date.today()
         user_reservations = Reservation.objects.filter(
@@ -55,16 +53,16 @@ class DeepSeekAssistant:
         ).select_related('seat__room').order_by('reservation_date', 'start_time')
         
         reservations_info = []
-        for res in user_reservations[:5]:  # 最近5条
+        for reservation in user_reservations[:5]:  # 最近5条
             reservations_info.append({
-                'date': res.reservation_date.isoformat(),
-                'time': f"{res.start_time}-{res.end_time}",
-                'room': res.seat.room.name,
-                'seat': res.seat.seat_no,
-                'status': res.status,
+                'date': reservation.reservation_date.isoformat(),
+                'time': f"{reservation.start_time}-{reservation.end_time}",
+                'room': reservation.seat.room.name,
+                'seat': reservation.seat.seat_no,
+                'status': reservation.status,
             })
-        
-        # 构建Prompt
+
+        # 构建 Prompt
         prompt = f"""
 你是一个座位预约系统的智能助手。用户想要完成以下操作之一：
 1. 查询今天/明天/指定日期是否有空座位
@@ -107,18 +105,17 @@ class DeepSeekAssistant:
                 ],
                 temperature=0.7,
                 max_tokens=1000,
-                timeout=30
+                timeout=30,
             )
-            
+
             if response.choices:
                 result_text = response.choices[0].message.content
-                # 尝试解析JSON
+                # 尝试解析 JSON
                 try:
                     result = json.loads(result_text)
                     return result
                 except json.JSONDecodeError:
-                    # 如果不是有效JSON，尝试提取JSON部分
-                    import re
+                    # 如果不是有效 JSON，尝试提取 JSON 部分
                     json_match = re.search(r'\{.*\}', result_text, re.DOTALL)
                     if json_match:
                         result = json.loads(json_match.group())
@@ -140,10 +137,10 @@ class DeepSeekAssistant:
                 'response': f'处理错误: {str(e)}',
                 'parameters': {}
             }
-    
+
     def process_intent(self, intent, parameters, user):
         """根据意图和参数执行相应的操作"""
-        
+
         if intent == 'query_available_seats':
             return self._query_available_seats(parameters, user)
         elif intent == 'query_user_reservations':
@@ -158,7 +155,7 @@ class DeepSeekAssistant:
                 'message': '无法识别的意图',
                 'data': None
             }
-    
+
     def _query_available_seats(self, parameters, user):
         """查询可用座位"""
         try:
@@ -166,20 +163,19 @@ class DeepSeekAssistant:
             if date_str == 'today':
                 query_date = date.today()
             elif date_str == 'tomorrow':
-                from datetime import timedelta
                 query_date = date.today() + timedelta(days=1)
             else:
                 query_date = date.fromisoformat(date_str)
             
             start_time_str = parameters.get('start_time') or '08:00'
             duration = parameters.get('duration_hours') or 2
-            
+
             # 查询可用座位
-            from datetime import datetime, time
             start_time = datetime.strptime(start_time_str, '%H:%M').time()
-            from datetime import timedelta as td
-            end_time = (datetime.combine(date.today(), start_time) + td(hours=duration)).time()
-            
+            end_time = (
+                datetime.combine(date.today(), start_time) + timedelta(hours=duration)
+            ).time()
+
             # 获取当天该时间段没有预约的座位
             booked_seats = Reservation.objects.filter(
                 reservation_date=query_date,
@@ -228,7 +224,7 @@ class DeepSeekAssistant:
                 'message': f'查询失败: {str(e)}',
                 'data': None
             }
-    
+
     def _query_user_reservations(self, user):
         """查询用户的预约"""
         try:
@@ -237,25 +233,25 @@ class DeepSeekAssistant:
                 user=user,
                 reservation_date__gte=today
             ).select_related('seat__room').order_by('reservation_date', 'start_time')
-            
+
             if not reservations:
                 return {
                     'success': True,
                     'message': '您目前没有未来的预约。',
                     'data': {'reservations': []}
                 }
-            
+
             reservations_info = []
-            for res in reservations:
+            for reservation in reservations:
                 reservations_info.append({
-                    'date': res.reservation_date.isoformat(),
-                    'time': f"{res.start_time.strftime('%H:%M')}-{res.end_time.strftime('%H:%M')}",
-                    'room': res.seat.room.name,
-                    'seat': res.seat.seat_no,
-                    'status': res.get_status_display(),
-                    'checked_in': res.checked_in_at is not None,
+                    'date': reservation.reservation_date.isoformat(),
+                    'time': f"{reservation.start_time.strftime('%H:%M')}-{reservation.end_time.strftime('%H:%M')}",
+                    'room': reservation.seat.room.name,
+                    'seat': reservation.seat.seat_no,
+                    'status': reservation.get_status_display(),
+                    'checked_in': reservation.checked_in_at is not None,
                 })
-            
+
             message = f"您有 {len(reservations_info)} 个预约：\n"
             message += '\n'.join([
                 f"- {r['date']} {r['time']} {r['room']} {r['seat']} ({r['status']})"
@@ -273,29 +269,29 @@ class DeepSeekAssistant:
                 'message': f'查询失败: {str(e)}',
                 'data': None
             }
-    
+
     def _search_seats(self, parameters, user):
         """搜索座位"""
         try:
             has_power = parameters.get('has_power')
             is_window = parameters.get('is_window')
             keywords = parameters.get('keywords', '')
-            
+
             seats_query = Seat.objects.filter(is_active=True).select_related('room')
-            
+
             if has_power is not None:
                 seats_query = seats_query.filter(has_power=has_power)
             if is_window is not None:
                 seats_query = seats_query.filter(is_window=is_window)
             if keywords:
                 seats_query = seats_query.filter(
-                    models.Q(room__name__icontains=keywords) |
-                    models.Q(room__code__icontains=keywords) |
-                    models.Q(seat_no__icontains=keywords)
+                    Q(room__name__icontains=keywords) |
+                    Q(room__code__icontains=keywords) |
+                    Q(seat_no__icontains=keywords)
                 )
-            
+
             seats = seats_query[:10]
-            
+
             seats_info = []
             for seat in seats:
                 seats_info.append({
@@ -305,13 +301,13 @@ class DeepSeekAssistant:
                     'has_power': seat.has_power,
                     'is_window': seat.is_window,
                 })
-            
+
             conditions = []
             if has_power:
                 conditions.append('有电源')
             if is_window:
                 conditions.append('靠窗')
-            
+
             message = f"符合条件({', '.join(conditions) or '不限'})的座位共 {len(seats_info)} 个："
             if seats_info:
                 message += '\n' + '\n'.join([
@@ -333,7 +329,7 @@ class DeepSeekAssistant:
                 'message': f'搜索失败: {str(e)}',
                 'data': None
             }
-    
+
     def _book_seat(self, parameters, user):
         """预订座位 - 返回预订链接而非直接预订"""
         return {
@@ -344,6 +340,10 @@ class DeepSeekAssistant:
                 'parameters': parameters,
             }
         }
+
+
+# 保留旧名称，兼容现有测试和外部 patch 路径。
+DeepSeekAssistant = ReservationAssistant
 
 
 @extend_schema_view(
@@ -405,14 +405,14 @@ class ConversationViewSet(viewsets.ModelViewSet):
             conversation = Conversation.objects.create(user=request.user)
 
         # 保存用户消息
-        user_msg = Message.objects.create(
+        user_message = Message.objects.create(
             conversation=conversation,
             role=Message.ROLE_USER,
             content=user_message_text,
         )
 
-        # 使用DeepSeek提取意图
-        assistant = DeepSeekAssistant()
+        # 调用预约助手提取意图
+        assistant = ReservationAssistant()
         intent_result = assistant.extract_intent(user_message_text, request.user)
 
         intent = intent_result.get('intent', 'unknown')
@@ -423,13 +423,13 @@ class ConversationViewSet(viewsets.ModelViewSet):
         if intent != 'error':
             action_result = assistant.process_intent(intent, parameters, request.user)
             assistant_message_text = action_result.get('message', initial_response)
-            data = action_result.get('data')
+            action_data = action_result.get('data')
         else:
             assistant_message_text = initial_response
-            data = None
+            action_data = None
 
         # 保存助手消息
-        assistant_msg = Message.objects.create(
+        assistant_message = Message.objects.create(
             conversation=conversation,
             role=Message.ROLE_ASSISTANT,
             content=assistant_message_text,
@@ -440,9 +440,9 @@ class ConversationViewSet(viewsets.ModelViewSet):
         # 序列化响应
         response_serializer = ChatResponseSerializer({
             'conversation_id': conversation.id,
-            'user_message': user_msg,
-            'assistant_message': assistant_msg,
-            'data': data,
+            'user_message': user_message,
+            'assistant_message': assistant_message,
+            'data': action_data,
         })
 
         return Response(response_serializer.data, status=status.HTTP_200_OK)
@@ -468,11 +468,3 @@ class ConversationViewSet(viewsets.ModelViewSet):
         messages = conversation.messages.all()
         serializer = MessageSerializer(messages, many=True)
         return Response(serializer.data)
-
-
-def api_response(data=None, message='ok', code=0, status_code=200):
-    return Response({'code': code, 'message': message, 'data': data}, status=status_code)
-
-
-# 修复 Q 对象导入
-from django.db.models import Q
