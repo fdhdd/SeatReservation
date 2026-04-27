@@ -3,8 +3,8 @@ services:
     image: mysql:8.4
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: seat_reservation
-      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
       interval: 5s
@@ -25,10 +25,9 @@ services:
       mysql:
         condition: service_healthy
     env_file:
-      - ../../backend/.env
+      - ${APP_ENV_FILE:-.env}
     environment:
       DB_HOST: mysql
-      DB_PASSWORD: 123456
     ports:
       - "8000:8000"
 
@@ -37,12 +36,12 @@ services:
       context: ../..
       dockerfile: deploy/docker/frontend.Dockerfile
       args:
-        VITE_API_BASE_URL: http://localhost:8000/api/v1
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL}
     restart: unless-stopped
     depends_on:
       - backend
     ports:
-      - "5173:80"
+      - "${FRONTEND_PORT}:80"
 
 volumes:
   mysql-data:

@@ -118,15 +118,19 @@ SPECTACULAR_SETTINGS = {
   'SERVE_INCLUDE_SCHEMA': False,
 }
 
+default_cors_origins = (
+  'http://localhost:5173,'
+  'http://localhost:5174,'
+  'http://localhost:5175,'
+  'http://localhost:5176,'
+  'http://localhost:5177'
+)
 CORS_ALLOWED_ORIGINS = [
-  'http://localhost:5173',
-  'http://localhost:5174',
-  'http://localhost:5175',
-  'http://localhost:5176',
-  'http://localhost:5177',
+  origin.strip()
+  for origin in os.getenv('CORS_ALLOWED_ORIGINS', default_cors_origins).split(',')
+  if origin.strip()
 ]
-
-CORS_ALLOW_ALL_ORIGINS = True  # 临时为 True 用于调试
+CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', 'False').lower() == 'true'
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_HEADERS = [
     'accept',
