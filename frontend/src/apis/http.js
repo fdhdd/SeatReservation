@@ -2,7 +2,7 @@ import axios from 'axios'
 
 const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  timeout: 15000
+  timeout: 60000
 })
 
 // 请求拦截器 - 注入授权令牌
